@@ -1,6 +1,10 @@
 # VicoHome for Home Assistant
 
+<img src="https://raw.githubusercontent.com/gilsonsouzah/hacs-vicohome/main/custom_components/vicohome/brand/icon.png" alt="VicoHome" width="128">
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![GitHub Release](https://img.shields.io/github/release/gilsonsouzah/hacs-vicohome.svg)](https://github.com/gilsonsouzah/hacs-vicohome/releases)
+[![License](https://img.shields.io/github/license/gilsonsouzah/hacs-vicohome.svg)](LICENSE)
 
 Unofficial Home Assistant integration for VicoHome cameras (tested with the X83). It talks to
 the same cloud as the VicoHome app, so the cameras don't need to be on Home Assistant's network.
