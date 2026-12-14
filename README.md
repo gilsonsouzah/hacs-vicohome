@@ -43,14 +43,21 @@ end-to-end encrypted (DTLS-SRTP), or through a TURN relay when there's no direct
   public address; VicoHome's relays alone have not been tested in that case.
 - With your own TURN server configured, the browser gets only it, not VicoHome's relays: with
   both offered, the live view never connected on an iPhone over 5G.
+- The camera sends video in 1532-byte UDP packets, above the usual ~1200 bytes of WebRTC, so
+  they always travel as IP fragments. Wherever the second fragment is lost, the live view
+  connects but shows no picture (audio packets are small and still pass). We saw this behind a
+  home router with hardware offload, which corrupted the fragments on its port forward, and on
+  Oracle Cloud, which drops most of them. Hence the TURN setup below: the browser reaches the
+  relay over TCP, and the relay runs on a host whose network keeps the fragments.
 
 To spare the battery, each camera serves one live viewer at a time, waits 20 s between
 wake-ups and closes a live view after 5 minutes.
 
 ### Own TURN server
 
-Run [coturn](https://github.com/coturn/coturn) on a host reachable from the internet and forward
-UDP `3478` and `49160-49179` to it. Example with Docker Compose (`203.0.113.10` is your public IP,
+Run [coturn](https://github.com/coturn/coturn) on a host reachable from the internet, ideally a
+VPS with the public IP on its own interface, and open TCP `3478` (browsers) and UDP
+`49160-49179` (the camera) to it. Example with Docker Compose (`203.0.113.10` is the public IP,
 `192.168.1.10` the host's LAN IP; drop `/192.168.1.10` if the host has the public IP itself):
 
 ```yaml
@@ -60,7 +67,6 @@ services:
     restart: unless-stopped
     network_mode: host
     command:
-      - -n
       - --listening-port=3478
       - --external-ip=203.0.113.10/192.168.1.10
       - --min-port=49160
@@ -70,7 +76,6 @@ services:
       - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET}
       - --fingerprint
       - --server-relay
-      - --no-tcp
       - --no-tcp-relay
       - --no-tls
       - --no-multicast-peers
@@ -92,8 +97,10 @@ services:
 Put a long random `TURN_SECRET` in the `.env` next to it (e.g. `openssl rand -hex 32`). Then, in
 the integration:
 
-- **TURN URLs**: `turn:203.0.113.10:3478?transport=udp`, plus
-  `turn:192.168.1.10:3478?transport=udp` if your router has no NAT loopback.
+- **TURN URLs**: `turn:203.0.113.10:3478?transport=tcp`, plus
+  `turn:192.168.1.10:3478?transport=tcp` if the host is behind your router and it has no NAT
+  loopback. Over TCP the relay's packets to the browser are never fragmented, so the home
+  router and mobile carriers can't lose half of them.
 - **TURN shared secret**: the same `TURN_SECRET`.
 
 Home Assistant derives short-lived credentials from the secret (coturn's TURN REST API), so the
