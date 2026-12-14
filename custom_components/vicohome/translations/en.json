@@ -1,0 +1,66 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VicoHome account",
+        "description": "VicoHome keeps one session per account: signing in here signs the official app out of the same account. Prefer a second account with your cameras shared to it.\n\nThe TURN fields are optional: a battery camera woken up by the live view only announces its LAN address, so watching it away from its network needs your own coturn (see the README).",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "region": "Region",
+          "turn_urls": "TURN URLs",
+          "turn_secret": "TURN shared secret"
+        },
+        "data_description": {
+          "turn_urls": "Optional, space separated, e.g. turn:203.0.113.10:3478?transport=udp",
+          "turn_secret": "coturn static-auth-secret (use-auth-secret)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Enter the current password of {email}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email or password",
+      "cannot_connect": "Cannot reach the VicoHome cloud",
+      "no_devices": "No cameras on this account",
+      "invalid_turn_url": "Each URL must start with turn: or turns:",
+      "turn_secret_required": "The shared secret is required with a TURN URL"
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "reauth_successful": "Signed in again"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Own TURN server",
+        "description": "Your own coturn (use-auth-secret with server-relay), offered to the live view next to VicoHome's relays. Clear the URLs to remove it.",
+        "data": {
+          "turn_urls": "TURN URLs",
+          "turn_secret": "TURN shared secret"
+        },
+        "data_description": {
+          "turn_urls": "Optional, space separated, e.g. turn:203.0.113.10:3478?transport=udp",
+          "turn_secret": "coturn static-auth-secret (use-auth-secret)"
+        }
+      }
+    },
+    "error": {
+      "invalid_turn_url": "Each URL must start with turn: or turns:",
+      "turn_secret_required": "The shared secret is required with a TURN URL"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_event": {
+        "name": "Last event"
+      }
+    }
+  }
+}
