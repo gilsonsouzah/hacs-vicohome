@@ -113,7 +113,7 @@ class VicoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class VicoHomeOptionsFlow(OptionsFlow):
-    """Edit the own TURN server (coturn `use-auth-secret`), used next to VicoHome's."""
+    """Edit the own TURN server (coturn `use-auth-secret`), used instead of VicoHome's."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

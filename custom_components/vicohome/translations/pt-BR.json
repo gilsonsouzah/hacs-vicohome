@@ -40,7 +40,7 @@
     "step": {
       "init": {
         "title": "Servidor TURN próprio",
-        "description": "Seu próprio coturn (use-auth-secret com server-relay), oferecido ao ao vivo junto com os relays da VicoHome. Apague as URLs para removê-lo.",
+        "description": "Seu próprio coturn (use-auth-secret com server-relay). Quando configurado, o ao vivo usa ele no lugar dos relays da VicoHome. Apague as URLs para removê-lo.",
         "data": {
           "turn_urls": "URLs TURN",
           "turn_secret": "Segredo do TURN"

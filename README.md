@@ -41,6 +41,8 @@ end-to-end encrypted (DTLS-SRTP), or through a TURN relay when there's no direct
   packets; your own coturn with `server-relay` accepts them. Tested with an X83 woken from sleep:
   H.264 640×360 with audio through the relay. A camera that was already awake also announces its
   public address; VicoHome's relays alone have not been tested in that case.
+- With your own TURN server configured, the browser gets only it, not VicoHome's relays: with
+  both offered, the live view never connected on an iPhone over 5G.
 
 To spare the battery, each camera serves one live viewer at a time, waits 20 s between
 wake-ups and closes a live view after 5 minutes.

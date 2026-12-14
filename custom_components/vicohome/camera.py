@@ -93,16 +93,19 @@ class VicoHomeCamera(VicoHomeEntity, Camera):
 
     @callback
     def _async_get_webrtc_client_configuration(self) -> WebRTCClientConfiguration:
-        servers = [
-            RTCIceServer(urls=s["url"], username=s.get("username"), credential=s.get("credential"))
-            for s in self.coordinator.ice_servers
-        ]
         options = self.coordinator.config_entry.options
         if urls := options.get(CONF_TURN_URLS):
+            # The own relay replaces VicoHome's: theirs can't reach a camera that announces only
+            # its LAN address, and Safari stops using TURN allocations it deems redundant.
             username, credential = turn_credentials(options[CONF_TURN_SECRET], time.time())
-            servers.append(
-                RTCIceServer(urls=urls.split(), username=username, credential=credential)
-            )
+            servers = [RTCIceServer(urls=urls.split(), username=username, credential=credential)]
+        else:
+            servers = [
+                RTCIceServer(
+                    urls=s["url"], username=s.get("username"), credential=s.get("credential")
+                )
+                for s in self.coordinator.ice_servers
+            ]
         return WebRTCClientConfiguration(
             configuration=RTCConfiguration(ice_servers=servers), data_channel=DATA_CHANNEL
         )

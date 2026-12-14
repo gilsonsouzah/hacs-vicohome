@@ -47,26 +47,25 @@ async def test_camera_added_to_the_account_appears(
     assert hass.states.get("sensor.garagem_battery").state == "80"
 
 
-async def test_client_config_has_vico_and_own_turn(
-    hass: HomeAssistant, client, entry, hass_ws_client
-):
+async def test_client_config_turn_servers(hass: HomeAssistant, client, entry, hass_ws_client):
     entry.add_to_hass(hass)
+    await setup(hass, entry)
+    ws = await hass_ws_client(hass)
+
+    async def turn_urls():
+        await ws.send_json_auto_id(
+            {"type": "camera/webrtc/get_client_config", "entity_id": "camera.garage"}
+        )
+        config = (await ws.receive_json())["result"]
+        assert config["dataChannel"] == "dataChannel"
+        urls = [s["urls"] for s in config["configuration"]["iceServers"]]
+        return [u for u in urls if "turn" in str(u)]
+
+    assert await turn_urls() == ["turn:turn1.example:5349", "turn:turn2.example:5349"]
     hass.config_entries.async_update_entry(
         entry, options={"turn_urls": "turn:203.0.113.1:3478", "turn_secret": "s3cret"}
     )
-    await setup(hass, entry)
-    ws = await hass_ws_client(hass)
-    await ws.send_json_auto_id(
-        {"type": "camera/webrtc/get_client_config", "entity_id": "camera.garage"}
-    )
-    config = (await ws.receive_json())["result"]
-    assert config["dataChannel"] == "dataChannel"
-    urls = [s["urls"] for s in config["configuration"]["iceServers"]]
-    assert urls[:3] == [
-        "turn:turn1.example:5349",
-        "turn:turn2.example:5349",
-        ["turn:203.0.113.1:3478"],
-    ]
+    assert await turn_urls() == [["turn:203.0.113.1:3478"]]
 
 
 def test_turn_credentials_follow_coturn_rest_api():

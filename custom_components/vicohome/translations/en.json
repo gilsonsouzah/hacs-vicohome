@@ -40,7 +40,7 @@
     "step": {
       "init": {
         "title": "Own TURN server",
-        "description": "Your own coturn (use-auth-secret with server-relay), offered to the live view next to VicoHome's relays. Clear the URLs to remove it.",
+        "description": "Your own coturn (use-auth-secret with server-relay). When set, the live view uses it instead of VicoHome's relays. Clear the URLs to remove it.",
         "data": {
           "turn_urls": "TURN URLs",
           "turn_secret": "TURN shared secret"
