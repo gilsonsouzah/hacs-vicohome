@@ -5,10 +5,11 @@ from unittest.mock import AsyncMock, patch
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.vicohome.camera import turn_credentials
-from custom_components.vicohome.const import SCAN_INTERVAL
+from custom_components.vicohome.const import LIVE_MAX, SCAN_INTERVAL
 from custom_components.vicohome.live import LiveError
 
 from .conftest import device
@@ -149,6 +150,25 @@ async def test_live_view_answers_and_relays(hass: HomeAssistant, client, entry, 
         }
         await hass.async_block_till_done()
         assert live.closed
+
+
+async def test_live_view_time_limit(hass: HomeAssistant, client, entry, hass_ws_client):
+    FakeLive.instances.clear()
+    with patch("custom_components.vicohome.camera.LiveSession", FakeLive):
+        await setup(hass, entry)
+        ws = await hass_ws_client(hass)
+        await offer(ws)
+        assert (await ws.receive_json())["event"]["type"] == "answer"
+
+        async_fire_time_changed(hass, dt_util.utcnow() + LIVE_MAX)
+        event = (await ws.receive_json(timeout=1))["event"]
+        assert event == {
+            "type": "error",
+            "code": "live_ended",
+            "message": "live view time limit reached",
+        }
+        await hass.async_block_till_done()
+        assert FakeLive.instances[0].closed
 
 
 class SleepyLive(FakeLive):

@@ -147,7 +147,9 @@ class VicoHomeCamera(VicoHomeEntity, Camera):
             self._cancel_time_limit = async_call_later(
                 self.hass,
                 LIVE_MAX,
-                lambda _: self._end(session_id, send_message, "live view time limit reached"),
+                callback(
+                    lambda _: self._end(session_id, send_message, "live view time limit reached")
+                ),
             )
 
     async def async_on_webrtc_candidate(
